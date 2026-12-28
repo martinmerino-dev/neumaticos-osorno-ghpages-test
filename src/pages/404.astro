@@ -1,0 +1,148 @@
+---
+// ============================================================================
+// 404
+// ============================================================================
+// Builds to /404.html, which GitHub Pages serves for any unknown URL, at any
+// depth - so every link here is absolute (base-aware), never "#section".
+// Standalone on purpose: the navbar and footer only hold in-page anchors that
+// don't exist here. No JavaScript.
+// ============================================================================
+import "../styles/global.css";
+import { Image } from "astro:assets";
+import HeadAssets from "../components/HeadAssets.astro";
+import { site } from "../data/site.js";
+import { media } from "../data/media.js";
+
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Página no encontrada | {site.name}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#16181c" />
+    <HeadAssets />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <a href={home} class="brand">
+          <Image src={media.logo.src} alt={`${site.name}, ir al inicio`} width={206} densities={[1, 2]} loading="eager" />
+        </a>
+      </header>
+
+      <main class="container">
+        <p class="code" aria-hidden="true">404</p>
+        <h1>Página no encontrada</h1>
+        <p class="text">La dirección no existe o cambió. Desde el inicio puedes ver todos los neumáticos.</p>
+
+        <div class="actions">
+          <a class="button button--red" href={home}>Ir al inicio</a>
+          <a class="button button--outline-light" href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            Escríbenos por WhatsApp<span class="sr-only"> (abre en una nueva pestaña)</span>
+          </a>
+        </div>
+
+        <nav aria-label="Secciones">
+          <ul>
+            {site.nav.map((item) => <li><a href={`${home}${item.href}`}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--color-black);
+    color: var(--color-text-inverted);
+  }
+
+  /* Same raked logo plate as the navbar. */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--nav-height);
+    padding: 0 var(--space-7) 0 var(--container-padding);
+    background: var(--color-white);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1.5rem) 100%, 0 100%);
+  }
+
+  main {
+    display: grid;
+    gap: var(--space-5);
+    align-content: center;
+    justify-items: start;
+    padding-block: var(--space-7);
+  }
+
+  .code {
+    font-family: var(--font-display);
+    font-size: var(--font-size-mega);
+    font-weight: var(--font-weight-black);
+    font-stretch: var(--font-stretch-condensed);
+    line-height: 0.8;
+    color: var(--color-brand);
+  }
+
+  h1 {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-black);
+    font-stretch: var(--font-stretch-condensed);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-text-inverted);
+  }
+
+  .text {
+    max-width: 40ch;
+    font-size: var(--font-size-lg);
+    color: var(--color-text-inverted-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    list-style: none;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  li a:hover,
+  li a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  @media (max-width: 599px) {
+    .actions,
+    .actions .button {
+      width: 100%;
+    }
+  }
+</style>

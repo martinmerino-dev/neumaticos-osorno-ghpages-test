@@ -1,0 +1,34 @@
+---
+// ============================================================================
+// HeadAssets
+// ============================================================================
+// The <head> links every real page needs: favicons and the self-hosted font.
+// Shared by BaseLayout and the standalone 404 page.
+//
+// Archivo (variable font: weight 400-900, width 62-125%) is served from
+// public/fonts/ - no external font-provider request. The file is the
+// authentic woff2 Google serves for this family (license in
+// public/fonts/OFL.txt). Preloaded because above-the-fold text uses it.
+// ============================================================================
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const fontUrl = `${base}/fonts/archivo-variable.woff2`;
+---
+
+<!-- Favicons: generated from the official logo (scripts/brand/). -->
+<link rel="icon" href={`${base}/favicon.ico`} sizes="48x48" />
+<link rel="icon" href={`${base}/favicon-32x32.png`} type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+<link rel="manifest" href={`${base}/site.webmanifest`} />
+
+<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+<!-- set:html, not define:vars: CSS variables don't resolve inside @font-face. -->
+<style set:html={`
+  @font-face {
+    font-family: "Archivo";
+    font-style: normal;
+    font-weight: 400 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+    src: url("${fontUrl}") format("woff2");
+  }
+`} />

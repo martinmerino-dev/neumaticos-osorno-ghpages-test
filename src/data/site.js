@@ -38,6 +38,9 @@ export const mapsLinks = () => {
 export const whatsappMessageUrl = (text) =>
   `${site.contact.whatsappUrl}?text=${encodeURIComponent(text)}`;
 
+// "+56 9 ..." is a Chilean mobile number; anything else is a landline.
+export const phoneLabel = (phone) => (/^\+56 9\b/.test(phone) ? "Celular" : "Teléfono fijo");
+
 export const site = {
   name: "Neumáticos Osorno",
   domain: "https://neumaticososorno.cl",
@@ -145,6 +148,7 @@ export const site = {
   },
 
   footer: {
-    copyright: "Neumáticos Osorno — Todos los derechos reservados © 2025",
+    // The year is the one of the latest build. \u00a0 keeps "© year" together.
+    copyright: `Neumáticos Osorno — Todos los derechos reservados ©\u00a0${new Date().getFullYear()}`,
   },
 };

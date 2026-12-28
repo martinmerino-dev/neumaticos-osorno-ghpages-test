@@ -23,6 +23,7 @@
 // .env.example and src/scripts/analytics.js); otherwise nothing loads.
 // ============================================================================
 import Navbar from "../components/Navbar.astro";
+import HeadAssets from "../components/HeadAssets.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
 import { getImage } from "astro:assets";
@@ -48,14 +49,6 @@ const ogImageUrl = new URL(
   Astro.site,
 );
 const logoFile = await getImage({ src: media.logo.src, width: 600, format: "png" });
-
-// Self-hosted Archivo (variable font: weight 400-900, width 62-125%),
-// replacing the Google Fonts CDN request. The file at public/fonts/
-// is the authentic woff2 Google itself serves for this exact family/
-// axis-range request (downloaded from fonts.gstatic.com; license in
-// public/fonts/OFL.txt). Same BASE_URL-prefixing pattern as every other
-// local asset path in this test copy.
-const fontUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/fonts/archivo-variable.woff2`;
 
 // Google Analytics 4 Measurement ID ("G-XXXXXXXXXX") from the build
 // environment. Anything that isn't a well-formed ID disables analytics.
@@ -114,11 +107,7 @@ const structuredData = {
     <!-- Carried over from the live index.html (Search Console ownership). -->
     <meta name="google-site-verification" content="JqSEK9LBg_wztxruFbG3S2MrNLNfLRs9wMZxPKNfdAs" />
 
-    <!-- Favicons: generated from the official logo (scripts/brand/). -->
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/favicon.ico`} sizes="48x48" />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/favicon-32x32.png`} type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/apple-touch-icon.png`} />
-    <link rel="manifest" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/site.webmanifest`} />
+    <HeadAssets />
 
     <!--
       html.js: JS is running (components may hide things JS will reveal).
@@ -158,35 +147,6 @@ const structuredData = {
     <meta name="twitter:image:alt" content={site.seo.ogImageAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-
-    <!--
-      Archivo (variable: weight + width axes), self-hosted from
-      public/fonts/ - no external font-provider request anymore.
-      Preloaded because it's the body/display font used for above-the-fold
-      text (the hero headline), so the browser should start fetching it
-      immediately rather than discovering it only once it parses the
-      @font-face rule below.
-    -->
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
-    <!--
-      The URL is interpolated directly as text (set:html), not via
-      define:vars: @font-face is a global at-rule with no element of its
-      own, but define:vars works by writing the variable onto specific
-      elements' `style` attributes - inside @font-face there's no element
-      for it to resolve against, so var(--fontUrl) silently resolved to
-      nothing and the build dropped the whole `src` declaration. Verified
-      by inspecting the compiled CSS after the first attempt.
-    -->
-    <style set:html={`
-      @font-face {
-        font-family: "Archivo";
-        font-style: normal;
-        font-weight: 400 900;
-        font-stretch: 62% 125%;
-        font-display: swap;
-        src: url("${fontUrl}") format("woff2");
-      }
-    `} />
   </head>
 
   <body>

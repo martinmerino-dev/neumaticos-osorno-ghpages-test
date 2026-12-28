@@ -11,15 +11,16 @@
 // Contact details, address and hours are the ones CONFIRMED by the business
 // (src/data/site.js) and match the LocalBusiness structured data.
 //
-// "Visítanos" row: an interactive Google Maps iframe + directions links.
+// "Visítanos" row: a click-to-load Google Maps iframe + directions links.
+//   - The iframe waits in a <template>: nothing is requested from Google
+//     until the visitor presses "Ver mapa" (src/scripts/mapEmbed.js).
 //   - With PUBLIC_GOOGLE_MAPS_EMBED_KEY set, the map uses the official Maps
 //     Embed API (restrict that key to this domain + the Embed API in Google
 //     Cloud). Without it, Google's keyless embed URL is used.
 //   - No coordinates are hard-coded: Google resolves the address.
-//   - loading="lazy": the map never blocks the initial render.
 // ============================================================================
 import SplitWords from "../SplitWords.astro";
-import { site, whatsappMessageUrl, fullAddress, mapsLinks } from "../../data/site.js";
+import { site, whatsappMessageUrl, fullAddress, mapsLinks, phoneLabel } from "../../data/site.js";
 
 const maps = mapsLinks();
 const embedKey = import.meta.env.PUBLIC_GOOGLE_MAPS_EMBED_KEY;
@@ -31,7 +32,7 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
 const channels = [
   { label: "WhatsApp", value: site.contact.whatsappPhone, href: whatsappMessageUrl("Hola, quiero hacer una consulta."), external: true },
-  ...site.contact.phones.map((phone) => ({ label: "Teléfono", value: phone, href: telHref(phone), external: false })),
+  ...site.contact.phones.map((phone) => ({ label: phoneLabel(phone), value: phone, href: telHref(phone), external: false })),
 ];
 ---
 
@@ -41,9 +42,9 @@ const channels = [
       <h2 id="contacto-title" class="contact-title" data-reveal-words>
         <SplitWords text="Contacto" />
       </h2>
-      <p class="contact-lead" data-reveal>¿Tienes dudas sobre qué neumático necesitas?</p>
 
       <div class="contact-primary" data-reveal>
+        <p class="contact-lead">¿Tienes dudas sobre qué neumático necesitas?</p>
         <a
           class="button button--black contact-whatsapp"
           href={site.contact.whatsappUrl}
@@ -76,68 +77,78 @@ const channels = [
         }
       </ul>
     </div>
-  </div>
 
-  <div class="container visit">
-    <div class="visit-map" data-reveal-mask>
-      <iframe
-        src={mapSrc}
-        title={`Mapa de Google: ${site.name}, ${fullAddress()}`}
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        allowfullscreen></iframe>
-    </div>
-
-    <div class="visit-info" data-reveal-group>
-      <h3 class="visit-title">Visítanos</h3>
-
-      <address class="visit-address">
-        {site.address.street}<br />
-        {site.address.postalCode} {site.address.locality}, {site.address.region}
-      </address>
-
-      <dl class="visit-hours">
-        {
-          site.hours.map((h) => (
-            <div>
-              <dt>{h.label}</dt>
-              <dd>
-                {h.opens}–{h.closes}
-              </dd>
-            </div>
-          ))
-        }
-        <div>
-          <dt>{site.closedLabel.split(":")[0]}</dt>
-          <dd>{site.closedLabel.split(":")[1].trim()}</dd>
+    <div class="visit">
+      <div class="visit-map" data-map data-reveal-mask>
+        <div class="map-cover">
+          <button type="button" class="button button--red" data-map-load>Ver mapa</button>
+          <p class="map-note">El mapa es de Google. Al abrirlo, Google recibe datos de tu conexión, como tu dirección IP.</p>
         </div>
-      </dl>
+        <template data-map-template>
+          <iframe
+            src={mapSrc}
+            title={`Mapa de Google: ${site.name}, ${fullAddress()}`}
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+        </template>
+      </div>
 
-      <div class="visit-actions">
-        <a
-          class="button button--black"
-          href={maps.directions}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track="directions_click"
-          data-track-map-action="directions"
-        >
-          Cómo llegar<span class="sr-only"> (abre Google Maps en una nueva pestaña)</span>
-        </a>
-        <a
-          class="visit-link"
-          href={maps.view}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track="directions_click"
-          data-track-map-action="view_map"
-        >
-          Ver en Google Maps<span class="sr-only"> (abre en una nueva pestaña)</span>
-        </a>
+      <div class="visit-info" data-reveal-group>
+        <h3 class="visit-title">Visítanos</h3>
+
+        <address class="visit-address">
+          {site.address.street}<br />
+          {site.address.postalCode} {site.address.locality}, {site.address.region}
+        </address>
+
+        <dl class="visit-hours">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd>
+                  {h.opens}–{h.closes}
+                </dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt>{site.closedLabel.split(":")[0]}</dt>
+            <dd>{site.closedLabel.split(":")[1].trim()}</dd>
+          </div>
+        </dl>
+
+        <div class="visit-actions">
+          <a
+            class="button button--black"
+            href={maps.directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="directions_click"
+            data-track-map-action="directions"
+          >
+            Cómo llegar<span class="sr-only"> (abre Google Maps en una nueva pestaña)</span>
+          </a>
+          <a
+            class="visit-link"
+            href={maps.view}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="directions_click"
+            data-track-map-action="view_map"
+          >
+            Ver en Google Maps<span class="sr-only"> (abre en una nueva pestaña)</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { initMapEmbed } from "../../scripts/mapEmbed.js";
+  initMapEmbed();
+</script>
 
 <style>
   .contact {
@@ -145,20 +156,19 @@ const channels = [
     z-index: 1;
     background: var(--color-brand);
     color: var(--color-text-inverted);
-    padding-block: var(--space-9);
+    /* Extra room below: the footer's raked edge rises over this section. */
+    padding-block: var(--space-9) var(--space-10);
   }
 
   .contact-intro {
     display: grid;
-    gap: var(--space-5);
-    align-content: start;
-    max-width: 44rem;
+    gap: var(--space-6);
   }
 
   /* Black on red passes contrast only at display sizes - this is one. */
   .contact-title {
     font-family: var(--font-display);
-    font-size: clamp(4.5rem, min(1rem + 15vw, 20svh), 13rem);
+    font-size: var(--font-size-chapter);
     font-weight: var(--font-weight-black);
     font-stretch: var(--font-stretch-condensed);
     line-height: 0.85;
@@ -169,6 +179,7 @@ const channels = [
 
   .contact-lead {
     max-width: 22ch;
+    margin-bottom: var(--space-4);
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
     font-weight: var(--font-weight-bold);
@@ -179,8 +190,8 @@ const channels = [
   .contact-primary {
     display: grid;
     gap: var(--space-3);
+    align-content: start;
     justify-items: start;
-    margin-top: var(--space-3);
   }
 
   .contact-whatsapp {
@@ -209,7 +220,7 @@ const channels = [
 
   .channels {
     list-style: none;
-    margin-top: var(--space-5);
+    align-self: start;
     border-top: 2px solid var(--color-black);
   }
 
@@ -219,7 +230,7 @@ const channels = [
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-1) var(--space-4);
-    min-height: 56px;
+    min-height: 64px;
     padding-block: var(--space-4);
     border-bottom: 1px solid rgba(0, 0, 0, 0.25);
   }
@@ -236,7 +247,8 @@ const channels = [
     font-weight: var(--font-weight-black);
     font-stretch: var(--font-stretch-condensed);
     line-height: 1;
-    overflow-wrap: anywhere;
+    /* The condensed cut nearly closes the gaps between number groups. */
+    word-spacing: 0.12em;
   }
 
   .channel:hover .channel-value,
@@ -251,12 +263,16 @@ const channels = [
     outline-color: var(--color-black);
   }
 
+  .contact .map-cover :focus-visible {
+    outline-color: var(--color-white);
+  }
+
   /* ---- Visítanos: map + address + hours ------------------------------ */
 
   .visit {
     display: grid;
     gap: var(--space-6);
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
     padding-top: var(--space-7);
     border-top: 2px solid var(--color-black);
   }
@@ -269,8 +285,44 @@ const channels = [
     background: var(--color-black);
   }
 
-  /* The map iframe is a keyboard stop: show the ring on its frame. */
-  .visit-map:focus-within {
+  /* Placeholder until the visitor asks for the map: raked hairlines on
+     black, at the angle of the site's other cut edges. */
+  .map-cover {
+    display: grid;
+    gap: var(--space-4);
+    align-content: end;
+    justify-items: start;
+    height: 100%;
+    padding: var(--space-5);
+    background: repeating-linear-gradient(115deg, transparent 0 46px, var(--color-charcoal) 46px 48px);
+  }
+
+  /* The red button's usual black wipe would vanish on this black panel. */
+  .map-cover .button::before {
+    background: var(--color-white);
+  }
+
+  .map-cover .button:hover,
+  .map-cover .button:focus-visible {
+    color: var(--color-ink);
+  }
+
+  .map-note {
+    max-width: 44ch;
+    padding: var(--space-1) var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    background: var(--color-black);
+  }
+
+  /* Without JS the button can't work; the Google Maps link still does. */
+  :global(html:not(.js)) .map-cover > * {
+    display: none;
+  }
+
+  /* The loaded iframe is a keyboard stop: show the ring on its frame. */
+  .visit-map:has(iframe:focus) {
     outline: 3px solid var(--color-black);
     outline-offset: 4px;
   }
@@ -331,6 +383,10 @@ const channels = [
     font-variant-numeric: tabular-nums;
   }
 
+  .visit-hours dd::first-letter {
+    text-transform: uppercase;
+  }
+
   .visit-actions {
     display: flex;
     flex-wrap: wrap;
@@ -355,16 +411,21 @@ const channels = [
     text-decoration-thickness: 4px;
   }
 
+  /* Both rows share one set of columns: action | numbers, map | address. */
   @media (min-width: 1024px) {
+    .contact-intro,
     .visit {
       grid-template-columns: 7fr 5fr;
-      align-items: stretch;
       column-gap: var(--space-8);
+    }
+
+    .contact-title {
+      grid-column: 1 / -1;
     }
 
     .visit-map {
       height: auto;
-      min-height: 420px;
+      min-height: 400px;
     }
   }
 
@@ -376,6 +437,11 @@ const channels = [
     .contact-primary,
     .contact-whatsapp {
       width: 100%;
+    }
+
+    /* Keeps the label on one line beside its icon at 360px. */
+    .contact-whatsapp {
+      padding-inline: var(--space-4);
     }
   }
 </style>

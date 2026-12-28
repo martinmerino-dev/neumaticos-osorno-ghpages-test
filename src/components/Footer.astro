@@ -2,10 +2,11 @@
 // ============================================================================
 // Footer - the closing chapter
 // ============================================================================
-// Bookends the hero: the same two-line wordmark ("Neumáticos" in red,
-// "Osorno" in white, condensed black), rising out of its masks as the
-// page ends. Under it: the site's sections, every real contact channel,
-// a way back to the top, and the copyright - all from src/data/site.js.
+// Bookends the hero: the same wordmark ("Neumáticos" in red, "Osorno" in
+// white, condensed black), rising out of its masks as the page ends - on one
+// line where the screen allows it. Under it: the site's sections, every real
+// contact channel, address and hours, and a closing bar with the copyright
+// and a way back to the top - all from src/data/site.js.
 //
 // The wordmark is decorative (aria-hidden); the business name is read
 // once, from the copyright line.
@@ -26,7 +27,7 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
     <div class="footer-grid">
       <nav class="footer-col" aria-label="Secciones">
         <p class="footer-heading">Secciones</p>
-        <ul>
+        <ul class="footer-sections">
           <li><a href="#inicio">Inicio</a></li>
           {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
@@ -45,7 +46,8 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
         </ul>
       </div>
 
-      <div class="footer-col footer-col--end">
+      <div class="footer-col">
+        <p class="footer-heading">Visítanos</p>
         <address class="footer-address">
           <a href={mapsLinks().view} target="_blank" rel="noopener noreferrer" data-track="directions_click" data-track-map-action="view_map">
             {site.address.street}, {site.address.locality}<span class="sr-only"> (abre Google Maps en una nueva pestaña)</span>
@@ -56,11 +58,13 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
           <span>{site.closedLabel}</span>
         </p>
         <p class="footer-shipping">{site.shipping.message}</p>
-        <a class="footer-top" href="#inicio">Volver arriba</a>
       </div>
     </div>
 
-    <p class="footer-copyright">{site.footer.copyright}</p>
+    <div class="footer-bottom">
+      <p>{site.footer.copyright}</p>
+      <a class="footer-top" href="#inicio">Volver arriba</a>
+    </div>
   </div>
 </footer>
 
@@ -72,14 +76,16 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
     position: relative;
     z-index: 1;
     margin-top: calc(var(--rake) * -1);
-    padding-block: calc(var(--space-9) + var(--rake)) var(--space-6);
+    padding-block: calc(var(--space-8) + var(--rake)) var(--space-5);
     background: var(--color-black);
     color: var(--color-text-inverted);
     clip-path: polygon(0 var(--rake), 100% 0, 100% 100%, 0 100%);
   }
 
   .footer-wordmark {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.22em;
     font-family: var(--font-display);
     font-size: clamp(3.75rem, min(0.5rem + 15vw, 22svh), 15rem);
     font-weight: var(--font-weight-black);
@@ -95,75 +101,39 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
   .footer-grid {
     display: grid;
-    gap: var(--space-7);
-    margin-top: var(--space-8);
+    gap: var(--space-6);
+    margin-top: var(--space-7);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-border-inverted);
   }
 
   .footer-col ul {
     list-style: none;
+  }
+
+  .footer-sections {
     display: grid;
-    gap: var(--space-1);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
   }
 
   .footer-heading {
-    margin-bottom: var(--space-3);
-    font-size: 0.75rem;
-    font-weight: var(--font-weight-bold);
-    font-stretch: var(--font-stretch-expanded);
-    color: var(--color-text-inverted-muted);
-  }
-
-  .footer-col a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    font-weight: var(--font-weight-semibold);
-    transition: color var(--transition-fast);
-  }
-
-  .footer-col a:hover,
-  .footer-col a:focus-visible {
-    color: var(--color-brand);
-  }
-
-  .footer-col--end {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-    justify-items: start;
-  }
-
-  .footer-address {
-    font-style: normal;
-  }
-
-  .footer-address a {
-    display: inline-flex;
-    min-height: 40px;
-    align-items: center;
-    font-weight: var(--font-weight-semibold);
-    transition: color var(--transition-fast);
-  }
-
-  .footer-address a:hover,
-  .footer-address a:focus-visible {
-    color: var(--color-brand);
-  }
-
-  .footer-hours {
-    display: grid;
-    gap: var(--space-1);
+    margin-bottom: var(--space-2);
     font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    font-stretch: var(--font-stretch-expanded);
     color: var(--color-text-inverted-muted);
   }
 
-  .footer-shipping {
-    font-weight: var(--font-weight-bold);
-    font-stretch: var(--font-stretch-expanded);
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: var(--font-weight-semibold);
   }
 
+  .footer a:hover,
+  .footer a:focus-visible,
   .footer-top {
     text-decoration: underline;
     text-decoration-color: var(--color-brand);
@@ -171,20 +141,62 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
     text-underline-offset: 6px;
   }
 
-  .footer-copyright {
-    margin-top: var(--space-8);
+  .footer-address {
+    font-style: normal;
+  }
+
+  .footer-hours {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
     font-size: var(--font-size-sm);
     color: var(--color-text-inverted-muted);
   }
 
+  .footer-shipping {
+    margin-top: var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    font-stretch: var(--font-stretch-expanded);
+  }
+
+  /* The right padding keeps this bar clear of the floating WhatsApp button,
+     which rests on top of it at the very end of the page. */
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-6);
+    padding: var(--space-4) calc(56px + var(--space-4)) 0 0;
+    border-top: 1px solid var(--color-border-inverted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-inverted-muted);
+  }
+
+  .footer-top {
+    color: var(--color-text-inverted);
+  }
+
   @media (min-width: 768px) {
     .footer-grid {
-      grid-template-columns: 1fr 1fr 1fr;
+      /* Contacto is wider: it holds the email address on one line. */
+      grid-template-columns: 4fr 5fr 4fr;
     }
+  }
 
-    .footer-col--end {
-      justify-items: end;
-      text-align: right;
+  /* Wordmark on a single line: both words are about 7em wide together. */
+  @media (min-width: 1024px) {
+    .footer-wordmark {
+      flex-wrap: nowrap;
+      font-size: min(12vw, 24svh, 10.5rem);
+    }
+  }
+
+  @media (min-width: 1480px) {
+    .footer-bottom {
+      padding-right: 0;
     }
   }
 </style>
