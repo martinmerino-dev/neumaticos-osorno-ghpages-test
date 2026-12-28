@@ -16,7 +16,9 @@
 //                       percent of the element's own size (default 8).
 //                       Scrubbed to native scroll - never pinned.
 //
-// Every reveal plays once, when its element is ~80% up the viewport.
+// Every reveal plays once, when its element is ~80% up the viewport: that is
+// ScrollTrigger's default (toggleActions "play none none none"). Don't add
+// `once: true` - see gsapSetup.js.
 // Reduced motion: nothing here runs, so everything is simply visible - the
 // hidden start states are only ever applied by these tweens, never by CSS.
 // ============================================================================
@@ -37,13 +39,13 @@ export function initScrollReveal() {
         duration: 0.8,
         ease: EASE_OUT,
         stagger: isGroup ? 0.08 : 0,
-        scrollTrigger: { trigger: el, start: START, once: true },
+        scrollTrigger: { trigger: el, start: START },
       });
     });
 
     document.querySelectorAll("[data-reveal-mask]").forEach((el) => {
       const img = el.querySelector("img");
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: START, once: true } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: START } });
       tl.from(el, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.2, ease: EASE_IN_OUT });
       if (img) tl.from(img, { scale: 1.12, duration: 1.6, ease: EASE_OUT }, 0);
     });
@@ -68,7 +70,7 @@ export function initScrollReveal() {
         duration: 1,
         ease: EASE_OUT,
         stagger: 0.035,
-        scrollTrigger: { trigger: el, start: START, once: true },
+        scrollTrigger: { trigger: el, start: START },
       });
     });
   });

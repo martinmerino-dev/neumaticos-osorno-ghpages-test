@@ -263,11 +263,14 @@ export function initMaxxisShowroom() {
     gsap.set(types, { opacity: 0 });
     gsap.set(clipTargetFor(current.panel), { clipPath: "inset(100% 0% 0% 0%)" });
 
+    // A flag instead of `once: true` - see gsapSetup.js.
+    let entered = false;
     ScrollTrigger.create({
       trigger: root,
       start: "top 75%",
-      once: true,
       onEnter: () => {
+        if (entered) return;
+        entered = true;
         gsap.to(names, { yPercent: 0, duration: 0.9, ease: EASE_OUT, stagger: 0.06, clearProps: "transform" });
         gsap.to(types, { opacity: 1, duration: 0.6, stagger: 0.06, delay: 0.3, clearProps: "opacity" });
         switchTimeline = reveal(current.panel, 1, null);

@@ -142,7 +142,7 @@ export function initTiresRail() {
     if (list) {
       slides.forEach((slide) => {
         gsap
-          .timeline({ scrollTrigger: { trigger: slide, start: "top 80%", once: true } })
+          .timeline({ scrollTrigger: { trigger: slide, start: "top 80%" } })
           .from(plateOf(slide), { clipPath: "inset(100% 0% 0% 0%)", duration: 1.1, ease: EASE_IN_OUT })
           .from(plateOf(slide).querySelector("img"), { scale: 1.1, duration: 1.4, ease: EASE_OUT, clearProps: "transform" }, 0)
           .from(bodyOf(slide).children, { opacity: 0, y: 20, duration: 0.8, ease: EASE_OUT, stagger: 0.07 }, 0.3);
@@ -151,7 +151,7 @@ export function initTiresRail() {
     }
 
     gsap
-      .timeline({ scrollTrigger: { trigger: track, start: "top 80%", once: true } })
+      .timeline({ scrollTrigger: { trigger: track, start: "top 80%" } })
       .from(slides.map(plateOf), { clipPath: "inset(100% 0% 0% 0%)", duration: 1.1, ease: EASE_IN_OUT, stagger: 0.09 })
       .from(slides.map(bodyOf), { opacity: 0, y: 20, duration: 0.8, ease: EASE_OUT, stagger: 0.09 }, 0.35);
   });

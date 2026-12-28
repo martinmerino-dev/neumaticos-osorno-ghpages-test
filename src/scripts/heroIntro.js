@@ -60,16 +60,19 @@ export function initHero() {
       )
       .to(q("[data-hero-edge]"), { opacity: 0, duration: 0.3 }, 1.1)
       .fromTo(q("[data-hero-img]"), { scale: 1.18 }, { scale: 1, duration: 2.2 }, 0)
+      // y: 0 cancels the CSS hidden state (translateY(110%) in HeroSection),
+      // which GSAP reads as a pixel `y` and would otherwise add to yPercent,
+      // keeping the letters masked until the timeline ends.
       .fromTo(
         q("[data-hero-line='0'] [data-hero-char]"),
-        { yPercent: 110 },
-        { yPercent: 0, duration: 1, stagger: 0.035 },
+        { y: 0, yPercent: 110 },
+        { y: 0, yPercent: 0, duration: 1, stagger: 0.035 },
         0.55,
       )
       .fromTo(
         q("[data-hero-line='1'] [data-hero-char]"),
-        { yPercent: 110 },
-        { yPercent: 0, duration: 1, stagger: 0.045 },
+        { y: 0, yPercent: 110 },
+        { y: 0, yPercent: 0, duration: 1, stagger: 0.045 },
         0.75,
       )
       .fromTo(
