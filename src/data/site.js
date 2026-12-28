@@ -148,7 +148,7 @@ export const site = {
   },
 
   footer: {
-    // The year is the one of the latest build. \u00a0 keeps "© year" together.
-    copyright: `Neumáticos Osorno — Todos los derechos reservados ©\u00a0${new Date().getFullYear()}`,
+    // The footer adds "© year" (src/scripts/copyrightYear.js).
+    copyright: "Neumáticos Osorno — Todos los derechos reservados",
   },
 };

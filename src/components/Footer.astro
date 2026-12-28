@@ -13,6 +13,7 @@
 // ============================================================================
 import SplitWords from "./SplitWords.astro";
 import { site, mapsLinks } from "../data/site.js";
+import { currentYear } from "../scripts/copyrightYear.js";
 
 const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 ---
@@ -62,11 +63,16 @@ const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
     </div>
 
     <div class="footer-bottom">
-      <p>{site.footer.copyright}</p>
+      <p>{site.footer.copyright} ©&nbsp;<span data-copyright-year>{currentYear()}</span></p>
       <a class="footer-top" href="#inicio">Volver arriba</a>
     </div>
   </div>
 </footer>
+
+<script>
+  import { initCopyrightYear } from "../scripts/copyrightYear.js";
+  initCopyrightYear();
+</script>
 
 <style>
   /* The black rises over the red Contacto on a raked edge - the same
